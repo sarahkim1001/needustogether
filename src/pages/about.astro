@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../lib/site";
+---
+
+<BaseLayout title="About" current="about" description="About Sarah Kim and SEE CULTURE.">
+  <div class="grid">
+    <article class="span-8">
+      <p class="mono page-kicker">About</p>
+      <h1 class="page-title">Sarah Kim</h1>
+      <div class="prose">
+        <p>
+          Sarah Kim is an artist and creative technologist working with sound, listening and restoration. Her instruments, installations, films and listening events turn attention outward to other lives and inward to our own. Trained in Integrated Design &amp; Media at NYU, she worked on sound installations and audiovisual performances at Harvestworks in New York, and created Ouroboros, a crawl-through tunnel of sound and light for restoration amid city noise. She now coordinates listening events in Palo Alto with multisensory artists, researchers, musicians and meditation practitioners, and is building Bat Listener, a portable instrument for hearing bats in real time.
+        </p>
+      </div>
+      <section class="block">
+        <h2>Contact</h2>
+        <ul class="contact-list">
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          {
+            site.socials.map((social) => (
+              <li>
+                <a href={social.href}>{social.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

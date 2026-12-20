@@ -1,0 +1,31 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { padNumber } from "../../lib/site";
+
+const foundations = (await getCollection("foundations")).sort((a, b) =>
+  a.data.number.localeCompare(b.data.number, undefined, { numeric: true }),
+);
+---
+
+<BaseLayout title="Foundations" current="foundations" description="Foundations: the theory behind SEE CULTURE.">
+  <div class="grid">
+    <div class="span-12">
+      <p class="mono page-kicker">Foundations</p>
+      <h1 class="page-title">The theory</h1>
+      <ol class="index">
+        {
+          foundations.map((entry) => (
+            <li>
+              <a href={`/foundations/${entry.id}`}>
+                <span class="mono index-number">{padNumber(entry.data.number)}</span>
+                <span class="index-title">{entry.data.title}</span>
+                <span class="index-summary">{entry.data.summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</BaseLayout>

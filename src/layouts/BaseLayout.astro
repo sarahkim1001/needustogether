@@ -1,0 +1,78 @@
+---
+import "../styles/global.css";
+import { site } from "../lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: "home" | "foundations" | "studies" | "about";
+}
+
+const { title, description = site.credit, current } = Astro.props;
+const pageTitle = title ? `${title} — ${site.credit}` : site.credit;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const links = [
+  { href: "/", label: "SEE CULTURE", key: "home" },
+  { href: "/foundations", label: "Foundations", key: "foundations" },
+  { href: "/studies", label: "Studies", key: "studies" },
+  { href: "/about", label: "About", key: "about" },
+] as const;
+
+function isCurrent(key: (typeof links)[number]["key"]) {
+  if (current) return current === key;
+  if (key === "home") return path === "/";
+  return path === `/${key}` || path.startsWith(`/${key}/`);
+}
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter+Tight:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary">
+        {
+          links.map((link, index) => (
+            <>
+              {index > 0 && <span class="sep" aria-hidden="true">·</span>}
+              <a href={link.href} aria-current={isCurrent(link.key) ? "page" : undefined}>
+                {isCurrent(link.key) && <span class="signal-dot" aria-hidden="true"></span>}
+                {link.label}
+              </a>
+            </>
+          ))
+        }
+      </nav>
+    </header>
+    <main id="content">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p class="mono">
+        SEE CULTURE · @see_culture
+        {" · "}
+        {
+          site.socials.map((social, index) => (
+            <>
+              {index > 0 && " · "}
+              <a href={social.href}>{social.label}</a>
+            </>
+          ))
+        }
+      </p>
+    </footer>
+  </body>
+</html>

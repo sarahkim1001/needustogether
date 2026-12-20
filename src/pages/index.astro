@@ -1,0 +1,324 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { memoryHomes } from "../data/memory-homes";
+import "../styles/home.css";
+
+const first = memoryHomes[0];
+
+const icons = {
+  fire: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 28c8 12 18 18 18 32 0 12-8 22-18 22s-18-10-18-22c0-8 5-14 10-20 1 8 6 12 8 12 0-10-2-16 0-24z"/><path d="M38 92h44"/></svg>`,
+  cave: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 92V58c0-22 16-38 38-38s38 16 38 38v34"/><path d="M46 86V62c0-4 3-7 6-7 2 0 4 1 5 3V46c0-3 2-5 5-5s5 2 5 5v12c1-2 3-3 5-3 3 0 6 3 6 7v24"/><path d="M46 70h28"/></svg>`,
+  book: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 34c-10-8-24-10-36-8v58c12-2 26 0 36 8 10-8 24-10 36-8V26c-12-2-26 0-36 8z"/><path d="M60 34v58"/></svg>`,
+  photo: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="24" y="28" width="72" height="64"/><circle cx="78" cy="46" r="7"/><path d="M24 76l22-18 16 12 14-10 20 16"/></svg>`,
+  phone: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="40" y="18" width="40" height="84" rx="4"/><rect x="48" y="36" width="10" height="10"/><rect x="62" y="36" width="10" height="10"/><rect x="48" y="50" width="10" height="10"/><rect x="62" y="50" width="10" height="10"/></svg>`,
+  ai: `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="8"/><circle cx="28" cy="34" r="5"/><circle cx="92" cy="34" r="5"/><circle cx="24" cy="78" r="5"/><circle cx="96" cy="78" r="5"/><circle cx="60" cy="98" r="5"/><path d="M54 54L32 38M66 54L88 38M53 64L28 74M67 64L92 74M60 68v25"/></svg>`,
+};
+---
+
+<BaseLayout current="home" description="Where does a memory live? Follow one birthday through six homes.">
+  <div class="memory-home">
+    <section class="memory-hero">
+      <h1>Where does a memory live?</h1>
+      <p class="memory-hero__line">Follow one birthday through six homes. Scroll slowly.</p>
+      <button class="sound-toggle" type="button" aria-pressed="false">
+        <span class="sound-toggle__dot" aria-hidden="true"></span>
+        <span class="sound-toggle__label">Turn sound on</span>
+      </button>
+    </section>
+
+    <div class="story-fallback">
+      {
+        memoryHomes.map((home) => (
+          <article class="fallback-home">
+            <p>{home.era}</p>
+            <h2>{home.name}</h2>
+            {home.beats.map((sentence) => (
+              <p>{sentence}</p>
+            ))}
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="story-wrapper">
+      <div class="story-stage">
+        <div class="story-grid">
+          <div class="story-home">
+            <div class="story-layer story-home-layer">
+              <div class="story-tile" style={`background:${first.tile}`} set:html={icons[first.icon]} />
+              <p class="story-era">{first.era}</p>
+              <p class="story-name">{first.name}</p>
+            </div>
+          </div>
+          <div class="story-copy">
+            <p class="story-sentence story-layer story-sentence-layer" aria-live="polite">{first.beats[0]}</p>
+          </div>
+        </div>
+
+        <div class="journey" aria-hidden="true">
+          <div class="journey__track"></div>
+          <div class="journey__fill"></div>
+          <ol class="journey__stops">
+            {
+              memoryHomes.map((home, index) => (
+                <li class:list={["journey__stop", index === 0 && "is-current"]}>
+                  <span class="journey__dot"></span>
+                  <span class="journey__label">{home.name}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <section class="memory-end">
+      <h2>What do you want a machine to remember about you?</h2>
+      <p>Every tool is a memory system. It decides what is kept, what travels and what is forgotten, and it shapes the people who use it.</p>
+    </section>
+
+    <nav class="door-cards" aria-label="Continue">
+      <a class="door-card door-card--foundations" href="/foundations">
+        <strong>Foundations</strong>
+        <span>The thinkers behind each stop.</span>
+      </a>
+      <a class="door-card door-card--studies" href="/studies">
+        <strong>Studies</strong>
+        <span>Real objects, examined closely.</span>
+      </a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ homes: memoryHomes, icons }}>
+  const wrapper = document.querySelector(".story-wrapper");
+  const homeLayer = document.querySelector(".story-home-layer");
+  const sentenceLayer = document.querySelector(".story-sentence-layer");
+  const fill = document.querySelector(".journey__fill");
+  const stops = [...document.querySelectorAll(".journey__stop")];
+  const soundButton = document.querySelector(".sound-toggle");
+  const soundLabel = document.querySelector(".sound-toggle__label");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let beat = 0;
+  let homeIndex = 0;
+  let ticking = false;
+  let soundOn = false;
+  let audioCtx = null;
+  let master = null;
+
+  const leads = ["It keeps", "It loses", "Over time,"];
+
+  function splitSentence(text) {
+    const lead = leads.find((item) => text.startsWith(item));
+    if (!lead) return text;
+    return `<span class="lead">${lead}</span>${text.slice(lead.length)}`;
+  }
+
+  function progress() {
+    if (!wrapper) return 0;
+    const rect = wrapper.getBoundingClientRect();
+    const total = wrapper.offsetHeight - window.innerHeight;
+    if (total <= 0) return 0;
+    return Math.min(1, Math.max(0, -rect.top / total));
+  }
+
+  function swapLayer(layer, html) {
+    if (!layer) return;
+    if (reduceMotion.matches) {
+      layer.innerHTML = html;
+      return;
+    }
+    const outgoing = layer.cloneNode(true);
+    outgoing.classList.add("is-exit");
+    outgoing.removeAttribute("aria-live");
+    layer.parentElement?.appendChild(outgoing);
+    layer.innerHTML = html;
+    layer.classList.add("is-enter");
+    requestAnimationFrame(() => {
+      layer.classList.remove("is-enter");
+    });
+    window.setTimeout(() => outgoing.remove(), 620);
+  }
+
+  function renderHome(index) {
+    const home = homes[index];
+    if (!home || !homeLayer) return;
+    swapLayer(
+      homeLayer,
+      `<div class="story-tile" style="background:${home.tile}">${icons[home.icon] || ""}</div>
+       <p class="story-era">${home.era}</p>
+       <p class="story-name">${home.name}</p>`,
+    );
+  }
+
+  function renderSentence(index, beatInHome) {
+    const text = homes[index]?.beats[beatInHome];
+    if (!text) return;
+    swapLayer(sentenceLayer, splitSentence(text));
+  }
+
+  function renderJourney(index) {
+    const ratio = homes.length > 1 ? index / (homes.length - 1) : 0;
+    if (fill) fill.style.width = `${ratio * 100}%`;
+    stops.forEach((stop, stopIndex) => {
+      stop.classList.toggle("is-current", stopIndex === index);
+      stop.classList.toggle("is-passed", stopIndex < index);
+    });
+  }
+
+  function update() {
+    ticking = false;
+    const nextBeat = Math.min(23, Math.floor(progress() * 24));
+    if (nextBeat === beat) return;
+    const nextHome = Math.floor(nextBeat / 4);
+    const beatInHome = nextBeat % 4;
+    beat = nextBeat;
+    if (nextHome !== homeIndex) {
+      homeIndex = nextHome;
+      renderHome(homeIndex);
+      renderJourney(homeIndex);
+      if (soundOn) playHome(homeIndex);
+    }
+    renderSentence(homeIndex, beatInHome);
+  }
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  }
+
+  function ensureAudio() {
+    if (audioCtx) return;
+    audioCtx = new AudioContext();
+    master = audioCtx.createGain();
+    master.gain.value = 0.5;
+    master.connect(audioCtx.destination);
+  }
+
+  function noiseBuffer(seconds) {
+    const buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * seconds), audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    return buffer;
+  }
+
+  function playNoise({ duration, type, frequency, endFrequency, gain = 0.2, when = 0, q = 1 }) {
+    const source = audioCtx.createBufferSource();
+    source.buffer = noiseBuffer(duration + 0.05);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.setValueAtTime(frequency, audioCtx.currentTime + when);
+    if (endFrequency) {
+      filter.frequency.exponentialRampToValueAtTime(endFrequency, audioCtx.currentTime + when + duration);
+    }
+    filter.Q.value = q;
+    const amp = audioCtx.createGain();
+    amp.gain.setValueAtTime(0.0001, audioCtx.currentTime + when);
+    amp.gain.exponentialRampToValueAtTime(gain, audioCtx.currentTime + when + 0.01);
+    amp.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + when + duration);
+    source.connect(filter);
+    filter.connect(amp);
+    amp.connect(master);
+    source.start(audioCtx.currentTime + when);
+    source.stop(audioCtx.currentTime + when + duration + 0.02);
+  }
+
+  function playTone(frequency, when, duration, gain = 0.12) {
+    const osc = audioCtx.createOscillator();
+    const amp = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = frequency;
+    amp.gain.setValueAtTime(0.0001, audioCtx.currentTime + when);
+    amp.gain.exponentialRampToValueAtTime(gain, audioCtx.currentTime + when + 0.03);
+    amp.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + when + duration);
+    osc.connect(amp);
+    amp.connect(master);
+    osc.start(audioCtx.currentTime + when);
+    osc.stop(audioCtx.currentTime + when + duration + 0.02);
+  }
+
+  function playHome(index) {
+    if (!audioCtx || !master) return;
+    if (index === 0) {
+      playNoise({ duration: 1.6, type: "lowpass", frequency: 400, gain: 0.08 });
+      for (let i = 0; i < 14; i += 1) {
+        playNoise({
+          duration: 0.04 + Math.random() * 0.05,
+          type: "bandpass",
+          frequency: 800 + Math.random() * 2400,
+          gain: 0.18,
+          when: Math.random() * 1.5,
+          q: 4,
+        });
+      }
+    } else if (index === 1) {
+      for (let i = 0; i < 3; i += 1) {
+        playNoise({
+          duration: 0.28,
+          type: "bandpass",
+          frequency: 1800,
+          endFrequency: 3600,
+          gain: 0.16,
+          when: i * 0.5,
+          q: 3,
+        });
+      }
+    } else if (index === 2) {
+      playNoise({
+        duration: 0.5,
+        type: "highpass",
+        frequency: 600,
+        endFrequency: 5000,
+        gain: 0.18,
+      });
+    } else if (index === 3) {
+      playNoise({ duration: 0.03, type: "highpass", frequency: 2500, gain: 0.22 });
+      playNoise({ duration: 0.03, type: "highpass", frequency: 2500, gain: 0.18, when: 0.07 });
+    } else if (index === 4) {
+      playTone(880, 0, 0.18, 0.1);
+      playTone(1320, 0.12, 0.2, 0.1);
+    } else if (index === 5) {
+      [60, 120, 180].forEach((frequency, toneIndex) => {
+        const osc = audioCtx.createOscillator();
+        const amp = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = frequency;
+        amp.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        amp.gain.exponentialRampToValueAtTime(0.08 - toneIndex * 0.015, audioCtx.currentTime + 0.45);
+        amp.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.5);
+        osc.connect(amp);
+        amp.connect(master);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 2.55);
+      });
+    }
+  }
+
+  soundButton?.addEventListener("click", async () => {
+    ensureAudio();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+    soundOn = !soundOn;
+    soundButton.setAttribute("aria-pressed", String(soundOn));
+    if (soundLabel) soundLabel.textContent = soundOn ? "Sound on" : "Turn sound on";
+    if (soundOn) playHome(homeIndex);
+  });
+
+  if (sentenceLayer) sentenceLayer.innerHTML = splitSentence(homes[0]?.beats[0] || "");
+  renderJourney(0);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+</script>
+
+<noscript>
+  <style>
+    .story-wrapper,
+    .sound-toggle {
+      display: none;
+    }
+    .story-fallback {
+      display: block;
+    }
+  </style>
+</noscript>

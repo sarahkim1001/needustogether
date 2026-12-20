@@ -1,0 +1,396 @@
+:root {
+  --paper: #f2f1ee;
+  --ink: #111111;
+  --graphite: #5e5d5a;
+  --hairline: #d8d6d1;
+  --concrete: #c9c7c2;
+  --specimen: #dce3e0;
+  --signal: #ff4a1c;
+  --signal-ink: #b8300a;
+  --measure: 68ch;
+  --gutter: 1.25rem;
+  --page: min(1120px, calc(100% - 2.5rem));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111111;
+    --ink: #f2f1ee;
+    --graphite: #a3a19c;
+    --hairline: #2e2d2b;
+    --concrete: #3a3936;
+    --specimen: #24302c;
+    --signal-ink: #ff7a52;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+@media (min-width: 720px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 2;
+  padding: 0.4rem 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+.mono {
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.site-header,
+.site-footer,
+main {
+  width: var(--page);
+  margin-inline: auto;
+}
+
+.site-header {
+  padding: 1.5rem 0 2.5rem;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.85rem;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-nav .sep {
+  color: var(--graphite);
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.signal-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--signal);
+  flex: 0 0 auto;
+}
+
+main {
+  padding-bottom: 5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+
+  .span-8 {
+    grid-column: span 8;
+  }
+
+  .span-10 {
+    grid-column: span 10;
+  }
+
+  .span-12 {
+    grid-column: 1 / -1;
+  }
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: left;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+.lede {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  max-width: var(--measure);
+}
+
+.home-links {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 3.5rem;
+}
+
+.home-links a {
+  display: block;
+  font-size: clamp(1.5rem, 3.4vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.home-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.index {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.index a {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: 0.35rem 1rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--hairline);
+  text-decoration: none;
+}
+
+@media (min-width: 720px) {
+  .index a {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+}
+
+.index a:hover .index-title {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.index-number {
+  color: var(--signal-ink);
+}
+
+.index-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.index-summary,
+.index-question {
+  grid-column: 2;
+  color: var(--graphite);
+  font-size: 0.95em;
+}
+
+.index-date {
+  color: var(--graphite);
+  justify-self: start;
+}
+
+@media (min-width: 720px) {
+  .index-date {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+
+.page-kicker {
+  margin: 0 0 0.85rem;
+  color: var(--graphite);
+}
+
+.page-title {
+  margin-bottom: 1rem;
+}
+
+.page-summary {
+  color: var(--graphite);
+  max-width: var(--measure);
+}
+
+.prose {
+  max-width: var(--measure);
+  margin-top: 2.25rem;
+}
+
+.prose :where(p, ul, ol) {
+  margin: 0 0 1rem;
+}
+
+.prose a {
+  text-underline-offset: 0.15em;
+}
+
+.block {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
+  max-width: var(--measure);
+}
+
+.block h2 {
+  margin-bottom: 1rem;
+  font-size: 1.15rem;
+}
+
+.work-list,
+.related-list,
+.contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.work-list li,
+.related-list li,
+.contact-list li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.work-meta,
+.muted {
+  color: var(--graphite);
+}
+
+.audit-image {
+  margin: 2rem 0 0;
+  padding: 0.75rem;
+  background: var(--concrete);
+  max-width: 42rem;
+}
+
+.audit-section {
+  margin-top: 2.5rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--hairline);
+  max-width: var(--measure);
+}
+
+.audit-label {
+  margin: 0 0 0.35rem;
+  color: var(--ink);
+}
+
+.audit-gloss {
+  margin: 0 0 1rem;
+  color: var(--graphite);
+  font-size: 0.95em;
+}
+
+.closing-question {
+  margin-top: 3rem;
+  padding: 1.35rem 1.25rem;
+  background: var(--specimen);
+  max-width: var(--measure);
+}
+
+.closing-question p:last-child {
+  margin-bottom: 0;
+}
+
+.site-footer {
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.site-footer p {
+  margin: 0;
+  color: var(--graphite);
+}
+
+.site-footer a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}

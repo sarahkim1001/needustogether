@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { padNumber } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const foundations = await getCollection("foundations");
+  return foundations.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const studies = await getCollection("studies");
+const related = entry.data.relatedStudies
+  .map((slug) => studies.find((study) => study.id === slug || study.data.number === slug))
+  .filter((study) => study !== undefined);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  current="foundations"
+  description={entry.data.summary || entry.data.title}
+>
+  <article class="grid">
+    <div class="span-8">
+      <p class="mono page-kicker">Foundation {padNumber(entry.data.number)}</p>
+      <h1 class="page-title">{entry.data.title}</h1>
+      {entry.data.summary && <p class="page-summary">{entry.data.summary}</p>}
+      <div class="prose">
+        <Content />
+      </div>
+
+      <section class="block">
+        <h2>Key works</h2>
+        <ul class="work-list">
+          {
+            entry.data.keyWorks.map((work) => (
+              <li>
+                {work.link ? (
+                  <a href={work.link}>{work.title}</a>
+                ) : (
+                  <span>{work.title}</span>
+                )}
+                <div class="work-meta">
+                  {[work.author, work.year].filter(Boolean).join(", ")}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>Related studies</h2>
+        {
+          related.length > 0 ? (
+            <ul class="related-list">
+              {related.map((study) => (
+                <li>
+                  <a href={`/studies/${study.id}`}>
+                    {padNumber(study.data.number)} · {study.data.object}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="muted">None yet.</p>
+          )
+        }
+      </section>
+    </div>
+  </article>
+</BaseLayout>

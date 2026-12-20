@@ -1,0 +1,77 @@
+---
+import { getCollection } from "astro:content";
+import { marked } from "marked";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { splitAuditSections } from "../../lib/audit";
+import { padNumber } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const studies = await getCollection("studies");
+  return studies.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const sections = splitAuditSections(entry.body ?? "").map((section) => ({
+  ...section,
+  html: section.markdown ? marked.parse(section.markdown, { async: false }) : "",
+}));
+
+const foundations = await getCollection("foundations");
+const lens =
+  foundations.find((foundation) => foundation.id === entry.data.lens) ??
+  foundations.find((foundation) => padNumber(foundation.data.number) === padNumber(entry.data.lens));
+---
+
+<BaseLayout
+  title={entry.data.title}
+  current="studies"
+  description={entry.data.question || entry.data.title}
+>
+  <article class="grid">
+    <div class="span-8">
+      <p class="mono page-kicker">Study {padNumber(entry.data.number)}</p>
+      <h1 class="page-title">{entry.data.object}</h1>
+      {entry.data.question && <p class="page-summary">{entry.data.question}</p>}
+      <p class="mono muted">{entry.data.date}</p>
+
+      {
+        entry.data.image && (
+          <figure class="audit-image">
+            <img src={entry.data.image} alt={entry.data.object} />
+          </figure>
+        )
+      }
+
+      {
+        sections.map((section) => (
+          <section class="audit-section">
+            <h2 class="mono audit-label">{section.label}</h2>
+            <p class="audit-gloss">{section.gloss}</p>
+            {section.html && <div class="prose" set:html={section.html} />}
+          </section>
+        ))
+      }
+
+      {
+        lens && (
+          <section class="block">
+            <h2>Lens</h2>
+            <p>
+              <a href={`/foundations/${lens.id}`}>
+                Foundation {padNumber(lens.data.number)} · {lens.data.title}
+              </a>
+            </p>
+          </section>
+        )
+      }
+
+      <aside class="closing-question">
+        <p class="mono">Question</p>
+        {entry.data.closingQuestion && <p>{entry.data.closingQuestion}</p>}
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
